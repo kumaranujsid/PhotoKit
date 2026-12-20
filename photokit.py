@@ -385,12 +385,16 @@ def main():
     from tkinter import ttk, filedialog, messagebox, colorchooser
     from PIL import ImageTk
 
-    root = tk.Tk(); root.title("PhotoKit"); root.geometry("1040x740"); root.minsize(900, 620)
+    root = tk.Tk(); root.title("PhotoKit"); root.geometry("1180x780"); root.minsize(900, 620)
     try:
         import sv_ttk
         sv_ttk.set_theme("light")
     except ImportError:
         sv_ttk = None
+    def tune():
+        try: ttk.Style().configure("TNotebook.Tab", padding=(9, 5))
+        except Exception: pass
+    tune()
     def Scale(parent, **kw):
         kw.pop("resolution", None); return ttk.Scale(parent, **kw)
     bar = ttk.Frame(root); bar.pack(side="bottom", fill="x", padx=12, pady=(0, 8))
@@ -402,7 +406,7 @@ def main():
     if sv_ttk:
         dark = tk.BooleanVar(value=False)
         ttk.Checkbutton(bar, text="Dark mode", style="Switch.TCheckbutton", variable=dark,
-                        command=lambda: sv_ttk.set_theme("dark" if dark.get() else "light")).pack(side="right")
+                        command=lambda: (sv_ttk.set_theme("dark" if dark.get() else "light"), tune())).pack(side="right")
 
     def run_bg(fn, done=None, msg="Working..."):
         status.set(msg); root.config(cursor="watch")
@@ -784,13 +788,13 @@ def main():
              ("\U0001F6E0", "More Tools", "Photo/signature placement on forms, clean scans, document crop and CV tools.")]
     for i, (ico, name, desc) in enumerate(CARDS):
         card = ttk.Frame(grid, style="Card.TFrame", padding=16, cursor="hand2")
-        card.grid(row=i // 3, column=i % 3, padx=8, pady=8, sticky="nsew")
+        card.grid(row=i // 4, column=i % 4, padx=8, pady=8, sticky="nsew")
         parts = [ttk.Label(card, text=ico, font=("Segoe UI Emoji", 24)), ttk.Label(card, text=name, font=("Segoe UI Semibold", 13)),
-                 ttk.Label(card, text=desc, wraplength=240, foreground="gray", justify="left")]
+                 ttk.Label(card, text=desc, wraplength=190, foreground="gray", justify="left")]
         parts[0].pack(anchor="w"); parts[1].pack(anchor="w", pady=(8, 4)); parts[2].pack(anchor="w")
         go = lambda e, n=name: nb.select(tabs[n])
         for w in [card] + parts: w.bind("<Button-1>", go)
-    for col in range(3): grid.columnconfigure(col, weight=1, uniform="c")
+    for col in range(4): grid.columnconfigure(col, weight=1, uniform="c")
     nb.select(home)
 
     # ---------- optional: capture screenshots for the README (used by CI)
@@ -815,7 +819,7 @@ def main():
                 ImageGrab.grab(bbox=(x, y, x + root.winfo_width(), y + root.winfo_height())).save(os.path.join(shots_dir, name + ".png"))
             def step(i):
                 if i >= len(order):
-                    if sv_ttk: sv_ttk.set_theme("dark")
+                    if sv_ttk: sv_ttk.set_theme("dark"); tune()
                     nb.select(home); root.after(600, lambda: (grab("dark-home"), root.destroy())); return
                 nb.select(order[i][1]); slug = order[i][0].lower().replace(" & ", "-").replace(" ", "-").replace("/", "-")
                 root.after(700, lambda: (grab(f"{i:02d}-{slug}"), step(i + 1)))
