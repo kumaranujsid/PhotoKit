@@ -392,8 +392,7 @@ def main():
     except ImportError:
         sv_ttk = None
     def tune():
-        try: ttk.Style().configure("TNotebook.Tab", padding=(9, 5))
-        except Exception: pass
+        pass
     tune()
     def Scale(parent, **kw):
         kw.pop("resolution", None); return ttk.Scale(parent, **kw)
@@ -779,6 +778,9 @@ def main():
     ttk.Label(home, text="Photo and document tools. Everything runs on your computer, nothing is uploaded.", foreground="gray").pack(anchor="w", pady=(2, 18))
     grid = ttk.Frame(home); grid.pack(fill="both", expand=True)
     tabs = {nb.tab(t, "text"): t for t in nb.tabs()}
+    SHORT = {"Passport Photo Studio": "Passport", "AI Face Clean": "Face Clean", "Background Removal": "Background", "PVC Card Crop": "PVC Card",
+             "Image & Signature": "Image & Sign", "PDF Workspace": "PDF", "More Tools": "More Tools"}
+    for full, t in tabs.items(): nb.tab(t, text=SHORT.get(full, full))
     CARDS = [("\U0001F4F7", "Passport Photo Studio", "Crop and adjust photos. Combine copies on A4 or 4x6 print sheets."),
              ("\u2728", "AI Face Clean", "Restore portrait detail, compare the result and apply it to a passport print."),
              ("\U0001F9E9", "Background Removal", "Remove backgrounds on your device and choose a fresh background colour."),
