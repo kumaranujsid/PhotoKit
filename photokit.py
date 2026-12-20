@@ -793,6 +793,35 @@ def main():
     for col in range(3): grid.columnconfigure(col, weight=1, uniform="c")
     nb.select(home)
 
+    # ---------- optional: capture screenshots for the README (used by CI)
+    shots_dir = os.environ.get("PHOTOKIT_SHOTS")
+    if shots_dir:
+        from PIL import ImageGrab
+        root.geometry("1000x700+0+0")
+        def sample_portrait():
+            im = Image.new("RGB", (600, 800), (190, 205, 225)); d = ImageDraw.Draw(im)
+            d.ellipse([100, 560, 500, 1000], fill=(60, 80, 120)); d.rectangle([265, 440, 335, 600], fill=(224, 180, 150))
+            d.ellipse([205, 190, 395, 470], fill=(232, 190, 160)); d.pieslice([195, 150, 405, 380], 180, 360, fill=(45, 35, 30))
+            d.ellipse([255, 300, 275, 318], fill=(40, 30, 30)); d.ellipse([325, 300, 345, 318], fill=(40, 30, 30)); d.arc([265, 360, 335, 410], 20, 160, fill=(150, 70, 70), width=4)
+            return im
+        def run_shots():
+            os.makedirs(shots_dir, exist_ok=True)
+            root.lift(); root.attributes("-topmost", True); root.update()
+            smp = sample_portrait(); st["src"] = smp; render()
+            fs_["src"] = smp; show(fb, smp); show(fa, enhance_face(smp, upscale=1))
+            order = [(nb.tab(t, "text").strip(), t) for t in nb.tabs()]
+            def grab(name):
+                root.update(); x, y = root.winfo_rootx(), root.winfo_rooty()
+                ImageGrab.grab(bbox=(x, y, x + root.winfo_width(), y + root.winfo_height())).save(os.path.join(shots_dir, name + ".png"))
+            def step(i):
+                if i >= len(order):
+                    if sv_ttk: sv_ttk.set_theme("dark")
+                    nb.select(home); root.after(600, lambda: (grab("dark-home"), root.destroy())); return
+                nb.select(order[i][1]); slug = order[i][0].lower().replace(" & ", "-").replace(" ", "-").replace("/", "-")
+                root.after(700, lambda: (grab(f"{i:02d}-{slug}"), step(i + 1)))
+            root.after(500, lambda: step(0))
+        root.after(1500, run_shots)
+
     root.mainloop()
 
 if __name__ == "__main__":

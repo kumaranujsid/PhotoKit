@@ -2,7 +2,11 @@ name: Build PhotoKit installers
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '**.md', '.github/workflows/screenshots.yml']
   workflow_dispatch:
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     strategy:
