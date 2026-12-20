@@ -1,0 +1,4 @@
+# Optional: neural face restoration (~1 GB). Install after requirements.txt
+torch
+torchvision
+gfpgan

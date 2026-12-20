@@ -1,0 +1,32 @@
+name: Build PhotoKit installers
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [standard, ai]
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build (${{ matrix.edition }})
+        shell: cmd
+        env: { PYTHONUTF8: "1" }
+        run: |
+          if "${{ matrix.edition }}"=="ai" (call build_installer.bat ai) else (call build_installer.bat)
+      - name: Check installer exists
+        shell: pwsh
+        run: Get-Item installer\PhotoKit_Setup.exe | Select-Object Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhotoKit_Setup_${{ matrix.edition }}
+          path: installer/PhotoKit_Setup.exe
+          compression-level: 0
